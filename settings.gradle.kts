@@ -16,6 +16,6 @@ plugins {
 
 includeBuild("lessons")
 includeBuild("my-build-plugin")
-includeBuild("event-billing")
+includeBuild("my-bag")
 
 rootProject.name = "edu-kotlin-pro"

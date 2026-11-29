@@ -26,4 +26,4 @@ plugins {
 include(":example-kmp")
 
 
-rootProject.name = "event-billing"
+rootProject.name = "my-bag"
