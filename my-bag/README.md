@@ -12,8 +12,8 @@
 6. [Эскиз архитектуры](docs/architecture/architecture.md)
 
 # Сборка и запуск
-
-## Локальная сборка
+## Запуск на windows
+### Локальная сборка
 
 Сборка всего проекта (все вложенные сборки composite-проекта):
 
@@ -33,9 +33,9 @@ gradlew.bat :my-bag:app:installDist
 my-bag\app\build\install\app\bin\app.bat
 ```
 
-## Docker (prebuilt)
+### Docker
 
-Образ упаковывает **готовый локальный дистрибутив**, поэтому перед сборкой образа обязателен шаг локальной сборки:
+Образ упаковывает готовый локальный дистрибутив, поэтому перед сборкой образа обязателен шаг локальной сборки:
 
 ```
 gradlew.bat :my-bag:app:installDist
@@ -44,7 +44,7 @@ docker run --rm edu-kotlin-pro
 ```
 
 Через docker compose (`deploy/docker-compose.yml`, сервис `app`).
-Есть возможность подставить адрес корпоративного реестра образов, берётся из `local.properties` (ключ `DOCKER_REGISTRY`),
+Можно подставить адрес корпоративного реестра образов, берётся из `local.properties` (ключ `DOCKER_REGISTRY`),
 пример DOCKER_REGISTRY=docker-proxy.xxx.ru
 
 ```
@@ -59,7 +59,20 @@ docker compose --env-file local.properties -f deploy/docker-compose.yml run --rm
 Hello, Kotlin, it’s 2026-12-01T19:02:36.677081872 now!
 ```
 
-Dockerfile упаковывает prebuilt-дистрибутив из `my-bag/app/build/install/app/`.
+### Поднять мониторинг + авторизацию и затем разово запустить приложение:
+
+```
+docker compose --env-file local.properties -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml ps
+docker compose --env-file local.properties -f deploy/docker-compose.yml run --rm app
+docker compose -f deploy/docker-compose.yml down
+```
+
+## Запуск на Linux
+
+Те же команды, но с ./gradlew вместо gradlew.bat
+
+
 
 
 
