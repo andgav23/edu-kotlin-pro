@@ -5,8 +5,8 @@
 [versions]
 kotlin = "2.4.21"
 kotlinxDatetime = "0.8.0"
-jvmCompiler = "21"
-jvmLanguage = "21"
+jvmCompiler = "25"
+jvmLanguage = "25"
 
 [libraries]
 kotlinxDatetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
