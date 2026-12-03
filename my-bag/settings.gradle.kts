@@ -24,6 +24,7 @@ plugins {
 }
 
 include(":example-kmp")
+include(":app")
 
 
 rootProject.name = "my-bag"

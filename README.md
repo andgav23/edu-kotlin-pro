@@ -2,9 +2,6 @@
 
 Учебный проект OTUS
 
-управление репозиториями зависимостей через local.properties (в repos.gradle.kts для корневого проекта и ReposUrlResolver для плагинов и сообираемых ими модулей)
-
-сборка всего проекта через gradlew buildAll
 
 # Описание модулей
 
@@ -14,3 +11,6 @@
 
 #### [lessons - упражнения по темам занятий](lessons/README.md)
 
+управление репозиториями зависимостей через local.properties  
+(в repos.gradle.kts для корневого проекта и ReposUrlResolver для плагинов и сообираемых ими модулей)  
+пример, maven.repos.url=https://xxx
