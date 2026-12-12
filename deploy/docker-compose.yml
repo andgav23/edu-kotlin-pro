@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: edu-kotlin-pro
+    container_name: edu-kotlin-pro
+
+  opensearch:
+    image: ${DOCKER_REGISTRY:-docker.io}/opensearchproject/opensearch:2
+    container_name: opensearch
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200" # REST API
+      - "9600:9600" # Performance Analyzer
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  keycloak:
+    image: ${DOCKER_REGISTRY:-docker.io}/keycloak/keycloak:26.0
+    container_name: keycloak
+    command: start-dev --health-enabled=true
+    environment:
+      # dev-режим: встроенная H2
+      - KEYCLOAK_ADMIN=admin
+      - KEYCLOAK_ADMIN_PASSWORD=admin
+    ports:
+      - "8080:8080"
+    healthcheck:
+      # В образе Keycloak нет curl/wget, поэтому health-эндпоинт (management-порт 9000) проверяем через bash /dev/tcp
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -qi '200 OK' <&3"]
+      interval: 30s
+      timeout: 10s
+      retries: 5

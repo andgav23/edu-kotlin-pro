@@ -1,0 +1,1 @@
+![Эскиз интерфейса](../images/interface.png)
