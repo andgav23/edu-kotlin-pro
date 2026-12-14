@@ -5,7 +5,7 @@
 
 # Описание модулей
 
-#### [my-bag - учебный проект](my-bag/README.md)
+#### [my-bag - учебный проект](mybag/README.md)
 
 #### [my-build-plugin - плагины сборки](my-build-plugin/README.md)
 
