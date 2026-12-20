@@ -34,5 +34,7 @@ include(":example-kmp")
 include(":app")
 include(":openapi")
 include(":api-jackson")
+include(":common")
+include(":mappers")
 
-rootProject.name = "my-bag"
+rootProject.name = "mybag"

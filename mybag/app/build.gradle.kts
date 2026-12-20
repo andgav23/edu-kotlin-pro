@@ -5,7 +5,7 @@ plugins {
 }
 
 application {
-    mainClass.set("ru.otus.app.MyBagAppKt")
+    mainClass.set("ru.otus.app.MybagAppKt")
 }
 
 dependencies {

@@ -1,8 +1,7 @@
-package ru.otus.otuskotlin.mybag.api.v1
-
-import ru.otus.otuskotlin.mybag.api.v1.models.Item
+import ru.otus.otuskotlin.mybag.api.v1.apiV1Mapper
 import ru.otus.otuskotlin.mybag.api.v1.models.ResponseResult
 import ru.otus.otuskotlin.mybag.api.v1.models.ShoppingListCreateResponse
+import ru.otus.otuskotlin.mybag.api.v1.models.ShoppingListItem
 import ru.otus.otuskotlin.mybag.api.v1.models.ShoppingListResponseObject
 import java.util.UUID
 import kotlin.test.Test
@@ -17,7 +16,7 @@ class ResponseV1SerializationTest {
             id = UUID.fromString("11111111-1111-1111-1111-111111111111"),
             name = "Продукты",
             itemList = listOf(
-                Item(
+                ShoppingListItem(
                     id = UUID.fromString("22222222-2222-2222-2222-222222222222"),
                     name = "Молоко",
                     quantity = 2,
@@ -40,7 +39,6 @@ class ResponseV1SerializationTest {
     @Test
     fun deserialize() {
         val json = apiV1Mapper.writeValueAsString(response)
-
         val obj = apiV1Mapper.readValue(json, ShoppingListCreateResponse::class.java)
 
         assertEquals(response, obj)
