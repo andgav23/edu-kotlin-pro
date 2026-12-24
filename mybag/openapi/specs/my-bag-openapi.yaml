@@ -1,0 +1,464 @@
+openapi: 3.0.3
+info:
+  title: MyBag API
+  description: |
+    API приложения «Моя сумка» - управление списками покупок.
+  version: 0.1.0
+paths:
+  /shopping-list/create:
+    post:
+      summary: Создать список покупок
+      operationId: shoppingListCreate
+      tags:
+        - shopping-list
+      requestBody:
+        description: Тело запроса
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListCreateRequest'
+      responses:
+        '200':
+          description: Список создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListCreateResponse'
+  /shopping-list/read:
+    post:
+      summary: Получить список покупок по идентификатору
+      operationId: shoppingListRead
+      tags:
+        - shopping-list
+      requestBody:
+        description: Тело запроса
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListReadRequest'
+      responses:
+        '200':
+          description: Список найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListReadResponse'
+  /shopping-list/update:
+    post:
+      summary: Редактировать список покупок
+      operationId: shoppingListUpdate
+      tags:
+        - shopping-list
+      requestBody:
+        description: Тело запроса
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListUpdateRequest'
+      responses:
+        '200':
+          description: Список обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListUpdateResponse'
+  /shopping-list/delete:
+    post:
+      summary: Удалить список покупок
+      description: Мягкое удаление - список помечается флагом активности (active=false).
+      operationId: shoppingListDelete
+      tags:
+        - shopping-list
+      requestBody:
+        description: Тело запроса
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListDeleteRequest'
+      responses:
+        '200':
+          description: Список удалён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListDeleteResponse'
+  /shopping-list/search:
+    post:
+      summary: Получить все списки покупок
+      operationId: shoppingListSearch
+      tags:
+        - shopping-list
+      requestBody:
+        description: Тело запроса
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingListSearchRequest'
+      responses:
+        '200':
+          description: Список списков
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingListSearchResponse'
+
+# ============================================================
+#  АСИНХРОННЫЕ ОБЁРТКИ (единственное место с полиморфизмом)
+#  Используются в едином канале (топик/очередь), где тип известен
+#  только из поля-дискриминатора. Конкретные модели переиспользуются
+#  через payload.
+# ============================================================
+components:
+  schemas:
+    IShoppingListAsyncRequest:
+      type: object
+      description: |
+        Обёртка запроса для асинхронного транспорта. По значению requestType
+        выбирается конкретный тип payload.
+      required:
+        - requestType
+        - payload
+      properties:
+        requestType:
+          type: string
+          description: Поле-дискриминатор для вычисления типа запроса
+          example: create
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/ShoppingListCreateRequest'
+            - $ref: '#/components/schemas/ShoppingListReadRequest'
+            - $ref: '#/components/schemas/ShoppingListUpdateRequest'
+            - $ref: '#/components/schemas/ShoppingListDeleteRequest'
+            - $ref: '#/components/schemas/ShoppingListSearchRequest'
+      discriminator:
+        propertyName: requestType
+        mapping:
+          create: '#/components/schemas/ShoppingListCreateRequest'
+          read: '#/components/schemas/ShoppingListReadRequest'
+          update: '#/components/schemas/ShoppingListUpdateRequest'
+          delete: '#/components/schemas/ShoppingListDeleteRequest'
+          search: '#/components/schemas/ShoppingListSearchRequest'
+
+    IShoppingListAsyncResponse:
+      type: object
+      description: |
+        Обёртка ответа для асинхронного транспорта. По значению responseType
+        выбирается конкретный тип payload.
+      required:
+        - responseType
+      properties:
+        responseType:
+          type: string
+          description: Поле-дискриминатор для вычисления типа ответа
+          example: create
+        payload:
+          oneOf:
+            - $ref: '#/components/schemas/ShoppingListCreateResponse'
+            - $ref: '#/components/schemas/ShoppingListReadResponse'
+            - $ref: '#/components/schemas/ShoppingListUpdateResponse'
+            - $ref: '#/components/schemas/ShoppingListDeleteResponse'
+            - $ref: '#/components/schemas/ShoppingListSearchResponse'
+      discriminator:
+        propertyName: responseType
+        mapping:
+          create: '#/components/schemas/ShoppingListCreateResponse'
+          read: '#/components/schemas/ShoppingListReadResponse'
+          update: '#/components/schemas/ShoppingListUpdateResponse'
+          delete: '#/components/schemas/ShoppingListDeleteResponse'
+          search: '#/components/schemas/ShoppingListSearchResponse'
+
+# ============================================================
+#  Общие схемы ответа (не полиморфные)
+# ============================================================
+    ResponseResult:
+      type: string
+      description: Результат обработки запроса
+      enum:
+        - success
+        - error
+
+    Error:
+      type: object
+      description: Описание ошибки
+      properties:
+        code:
+          type: string
+          description: Код ошибки
+        group:
+          type: string
+          description: Группа ошибки
+        field:
+          type: string
+          description: Поле, к которому относится ошибка
+        message:
+          type: string
+          description: Текст ошибки
+
+    ResponseBase:
+      type: object
+      description: Общая часть любого ответа (result + errors), без дискриминатора
+      properties:
+        result:
+          $ref: '#/components/schemas/ResponseResult'
+        errors:
+          type: array
+          description: Ошибки обработки запроса
+          items:
+            $ref: '#/components/schemas/Error'
+
+# ============================================================
+#  Отладочные схемы
+# ============================================================
+    ShoppingListRequestDebug:
+      type: object
+      description: Отладочные параметры запроса
+      properties:
+        debug:
+          $ref: '#/components/schemas/ShoppingListDebug'
+
+    ShoppingListDebug:
+      type: object
+      description: Режим и заглушка отладки
+      properties:
+        mode:
+          $ref: '#/components/schemas/ShoppingListRequestDebugMode'
+        stub:
+          $ref: '#/components/schemas/ShoppingListRequestDebugStubs'
+
+    ShoppingListRequestDebugMode:
+      type: string
+      description: Режим обработки запроса
+      enum:
+        - prod
+        - test
+        - stub
+
+    ShoppingListRequestDebugStubs:
+      type: string
+      description: Сценарий заглушки для тестирования
+      enum:
+        - success
+        - badId
+        - badName
+        - badItems
+        - cannotDelete
+
+# ============================================================
+#  Доменные модели
+# ============================================================
+    ShoppingListId:
+      type: string
+      format: uuid
+      description: Идентификатор списка покупок
+
+    ShoppingListItem:
+      type: object
+      description: Товар в списке покупок
+      required:
+        - id
+        - name
+        - quantity
+        - purchased
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор товара
+        name:
+          type: string
+          description: Название товара
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Количество
+        purchased:
+          type: boolean
+          description: Флаг приобретения (куплен ли товар)
+
+    ItemCreate:
+      type: object
+      description: Данные для добавления товара в список
+      required:
+        - name
+        - quantity
+      properties:
+        name:
+          type: string
+          description: Название товара
+        quantity:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Количество
+        purchased:
+          type: boolean
+          default: false
+          description: Флаг приобретения
+
+    ShoppingListCreateObject:
+      type: object
+      description: Данные для создания списка покупок
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          description: Название списка
+        itemList:
+          type: array
+          description: Список товаров
+          items:
+            $ref: '#/components/schemas/ItemCreate'
+
+    ShoppingListReadObject:
+      type: object
+      description: Данные для чтения списка покупок
+      properties:
+        id:
+          $ref: '#/components/schemas/ShoppingListId'
+
+    ShoppingListUpdateObject:
+      type: object
+      description: Данные для редактирования списка покупок
+      properties:
+        id:
+          $ref: '#/components/schemas/ShoppingListId'
+        name:
+          type: string
+          description: Название списка
+        itemList:
+          type: array
+          description: Список товаров
+          items:
+            $ref: '#/components/schemas/ItemCreate'
+        active:
+          type: boolean
+          description: Флаг активности (удаления)
+
+    ShoppingListDeleteObject:
+      type: object
+      description: Данные для удаления списка покупок
+      properties:
+        id:
+          $ref: '#/components/schemas/ShoppingListId'
+
+    ShoppingListSearchFilter:
+      type: object
+      description: Фильтр поиска списков покупок
+      properties:
+        active:
+          type: boolean
+          description: Фильтр по флагу активности
+
+    ShoppingListResponseObject:
+      type: object
+      description: Список покупок
+      required:
+        - id
+        - name
+        - itemList
+        - active
+      properties:
+        id:
+          $ref: '#/components/schemas/ShoppingListId'
+        name:
+          type: string
+          description: Название списка
+        itemList:
+          type: array
+          description: Список товаров
+          items:
+            $ref: '#/components/schemas/ShoppingListItem'
+        active:
+          type: boolean
+          description: Флаг активности (удаления). false - список удалён
+
+    ShoppingListResponseSingle:
+      type: object
+      description: Одиночный ответ
+      properties:
+        shoppingList:
+          $ref: '#/components/schemas/ShoppingListResponseObject'
+
+    ShoppingListResponseMulti:
+      type: object
+      description: Множественный ответ
+      properties:
+        shoppingLists:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShoppingListResponseObject'
+
+# ============================================================
+#  Конкретные запросы/ответы REST (плоские, без дискриминатора)
+# ============================================================
+    ShoppingListCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/ShoppingListRequestDebug'
+        - type: object
+          properties:
+            shoppingList:
+              $ref: '#/components/schemas/ShoppingListCreateObject'
+
+    ShoppingListReadRequest:
+      allOf:
+        - $ref: '#/components/schemas/ShoppingListRequestDebug'
+        - type: object
+          properties:
+            shoppingList:
+              $ref: '#/components/schemas/ShoppingListReadObject'
+
+    ShoppingListUpdateRequest:
+      allOf:
+        - $ref: '#/components/schemas/ShoppingListRequestDebug'
+        - type: object
+          properties:
+            shoppingList:
+              $ref: '#/components/schemas/ShoppingListUpdateObject'
+
+    ShoppingListDeleteRequest:
+      allOf:
+        - $ref: '#/components/schemas/ShoppingListRequestDebug'
+        - type: object
+          properties:
+            shoppingList:
+              $ref: '#/components/schemas/ShoppingListDeleteObject'
+
+    ShoppingListSearchRequest:
+      allOf:
+        - $ref: '#/components/schemas/ShoppingListRequestDebug'
+        - type: object
+          properties:
+            filter:
+              $ref: '#/components/schemas/ShoppingListSearchFilter'
+
+    ShoppingListCreateResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResponseBase'
+        - $ref: '#/components/schemas/ShoppingListResponseSingle'
+
+    ShoppingListReadResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResponseBase'
+        - $ref: '#/components/schemas/ShoppingListResponseSingle'
+
+    ShoppingListUpdateResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResponseBase'
+        - $ref: '#/components/schemas/ShoppingListResponseSingle'
+
+    ShoppingListDeleteResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResponseBase'
+        - $ref: '#/components/schemas/ShoppingListResponseSingle'
+
+    ShoppingListSearchResponse:
+      allOf:
+        - $ref: '#/components/schemas/ResponseBase'
+        - $ref: '#/components/schemas/ShoppingListResponseMulti'

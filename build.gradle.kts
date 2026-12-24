@@ -6,7 +6,7 @@ tasks.register("buildAll") {
     description = "Собирает все вложенные сборки composite-проекта"
     dependsOn(
         gradle.includedBuild("lessons").task(":hello-world:build"),
-        gradle.includedBuild("my-bag").task(":example-kmp:build"),
+        gradle.includedBuild("mybag").task(":example-kmp:build"),
     )
 }
 

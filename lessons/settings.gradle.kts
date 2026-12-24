@@ -1,3 +1,5 @@
+apply(from = "../gradle/repos.gradle.kts")
+
 dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
@@ -7,6 +9,13 @@ dependencyResolutionManagement {
 }
 
 pluginManagement {
+    repositories {
+        val props = java.util.Properties().apply {
+            val f = java.io.File("../local.properties")
+            if (f.isFile) load(f.inputStream())
+        }
+        maven(url = props.getProperty("plugin.repos.url") ?: "https://plugins.gradle.org/m2")
+    }
     includeBuild("../my-build-plugin")
 }
 

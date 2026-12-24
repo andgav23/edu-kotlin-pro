@@ -21,7 +21,7 @@
 gradlew.bat buildAll
 ```
 
-Сборка исполняемого дистрибутива приложения my-bag:app (создаёт `my-bag/app/build/install/app/`):
+Сборка исполняемого дистрибутива приложения my-bag:app (создаёт ``):
 
 ```
 gradlew.bat :my-bag:app:installDist

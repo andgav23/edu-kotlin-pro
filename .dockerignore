@@ -8,5 +8,5 @@ local.properties
 *.iws
 *.ipr
 deploy
-!my-bag/app/build/install/
-!my-bag/app/build/install/**
+!mybag/app/build/install/
+!mybag/app/build/install/**
